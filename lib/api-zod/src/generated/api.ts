@@ -14,3 +14,108 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Analyze an SMS or message for M-PESA scam patterns
+ */
+export const DetectScamMessageBody = zod.object({
+  message: zod.string().describe("The SMS or message text to analyze"),
+});
+
+export const DetectScamMessageResponse = zod.object({
+  riskLevel: zod
+    .enum(["safe", "low", "medium", "high", "critical"])
+    .describe("Overall risk assessment"),
+  isScam: zod.boolean().describe("Whether this is likely a scam"),
+  confidence: zod.number().describe("Confidence score 0-100"),
+  summary: zod.string().describe("Brief summary of the analysis"),
+  reasons: zod
+    .array(zod.string())
+    .describe("List of specific red flags or reasons for the assessment"),
+  recommendations: zod
+    .array(zod.string())
+    .describe("Recommended actions for the user"),
+});
+
+/**
+ * @summary Analyze a payment screenshot for signs of tampering or fakery
+ */
+export const DetectFakeScreenshotBody = zod.object({
+  imageBase64: zod
+    .string()
+    .describe("Base64-encoded image data of the payment screenshot"),
+  mimeType: zod
+    .string()
+    .describe("MIME type of the image (e.g. image\/jpeg, image\/png)"),
+});
+
+export const DetectFakeScreenshotResponse = zod.object({
+  riskLevel: zod
+    .enum(["safe", "low", "medium", "high", "critical"])
+    .describe("Overall risk assessment"),
+  isScam: zod.boolean().describe("Whether this is likely a scam"),
+  confidence: zod.number().describe("Confidence score 0-100"),
+  summary: zod.string().describe("Brief summary of the analysis"),
+  reasons: zod
+    .array(zod.string())
+    .describe("List of specific red flags or reasons for the assessment"),
+  recommendations: zod
+    .array(zod.string())
+    .describe("Recommended actions for the user"),
+});
+
+/**
+ * @summary Analyze a reported suspicious call description for scam indicators
+ */
+export const DetectScamCallBody = zod.object({
+  callerNumber: zod
+    .string()
+    .optional()
+    .describe("The phone number of the caller (optional)"),
+  description: zod
+    .string()
+    .describe("Description of what the caller said or asked"),
+});
+
+export const DetectScamCallResponse = zod.object({
+  riskLevel: zod
+    .enum(["safe", "low", "medium", "high", "critical"])
+    .describe("Overall risk assessment"),
+  isScam: zod.boolean().describe("Whether this is likely a scam"),
+  confidence: zod.number().describe("Confidence score 0-100"),
+  summary: zod.string().describe("Brief summary of the analysis"),
+  reasons: zod
+    .array(zod.string())
+    .describe("List of specific red flags or reasons for the assessment"),
+  recommendations: zod
+    .array(zod.string())
+    .describe("Recommended actions for the user"),
+});
+
+/**
+ * @summary Verify whether a Mobile Money transaction appears legitimate
+ */
+export const VerifyTransactionBody = zod.object({
+  transactionCode: zod
+    .string()
+    .describe("M-PESA transaction code (e.g. QJK1234XYZ)"),
+  amount: zod.string().describe("Transaction amount"),
+  senderName: zod.string().optional().describe("Name of the sender"),
+  senderNumber: zod.string().optional().describe("Phone number of the sender"),
+  notes: zod.string().optional().describe("Any additional context or notes"),
+});
+
+export const VerifyTransactionResponse = zod.object({
+  riskLevel: zod
+    .enum(["safe", "low", "medium", "high", "critical"])
+    .describe("Overall risk assessment"),
+  isScam: zod.boolean().describe("Whether this is likely a scam"),
+  confidence: zod.number().describe("Confidence score 0-100"),
+  summary: zod.string().describe("Brief summary of the analysis"),
+  reasons: zod
+    .array(zod.string())
+    .describe("List of specific red flags or reasons for the assessment"),
+  recommendations: zod
+    .array(zod.string())
+    .describe("Recommended actions for the user"),
+});

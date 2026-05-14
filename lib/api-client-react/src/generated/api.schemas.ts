@@ -8,3 +8,64 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface DetectMessageInput {
+  /** The SMS or message text to analyze */
+  message: string;
+}
+
+export interface DetectScreenshotInput {
+  /** Base64-encoded image data of the payment screenshot */
+  imageBase64: string;
+  /** MIME type of the image (e.g. image/jpeg, image/png) */
+  mimeType: string;
+}
+
+export interface DetectCallInput {
+  /** The phone number of the caller (optional) */
+  callerNumber?: string;
+  /** Description of what the caller said or asked */
+  description: string;
+}
+
+export interface VerifyTransactionInput {
+  /** M-PESA transaction code (e.g. QJK1234XYZ) */
+  transactionCode: string;
+  /** Transaction amount */
+  amount: string;
+  /** Name of the sender */
+  senderName?: string;
+  /** Phone number of the sender */
+  senderNumber?: string;
+  /** Any additional context or notes */
+  notes?: string;
+}
+
+/**
+ * Overall risk assessment
+ */
+export type DetectionResultRiskLevel =
+  (typeof DetectionResultRiskLevel)[keyof typeof DetectionResultRiskLevel];
+
+export const DetectionResultRiskLevel = {
+  safe: "safe",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  critical: "critical",
+} as const;
+
+export interface DetectionResult {
+  /** Overall risk assessment */
+  riskLevel: DetectionResultRiskLevel;
+  /** Whether this is likely a scam */
+  isScam: boolean;
+  /** Confidence score 0-100 */
+  confidence: number;
+  /** Brief summary of the analysis */
+  summary: string;
+  /** List of specific red flags or reasons for the assessment */
+  reasons: string[];
+  /** Recommended actions for the user */
+  recommendations: string[];
+}

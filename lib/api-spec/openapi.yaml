@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: detect
+    description: Scam and fraud detection operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /detect/message:
+    post:
+      operationId: detectScamMessage
+      tags: [detect]
+      summary: Analyze an SMS or message for M-PESA scam patterns
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectMessageInput"
+      responses:
+        "200":
+          description: Detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectionResult"
+  /detect/screenshot:
+    post:
+      operationId: detectFakeScreenshot
+      tags: [detect]
+      summary: Analyze a payment screenshot for signs of tampering or fakery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectScreenshotInput"
+      responses:
+        "200":
+          description: Detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectionResult"
+  /detect/call:
+    post:
+      operationId: detectScamCall
+      tags: [detect]
+      summary: Analyze a reported suspicious call description for scam indicators
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectCallInput"
+      responses:
+        "200":
+          description: Detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectionResult"
+  /verify/transaction:
+    post:
+      operationId: verifyTransaction
+      tags: [detect]
+      summary: Verify whether a Mobile Money transaction appears legitimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyTransactionInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectionResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +107,88 @@ components:
           type: string
       required:
         - status
-
+    DetectMessageInput:
+      type: object
+      properties:
+        message:
+          type: string
+          description: The SMS or message text to analyze
+      required:
+        - message
+    DetectScreenshotInput:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data of the payment screenshot
+        mimeType:
+          type: string
+          description: MIME type of the image (e.g. image/jpeg, image/png)
+      required:
+        - imageBase64
+        - mimeType
+    DetectCallInput:
+      type: object
+      properties:
+        callerNumber:
+          type: string
+          description: The phone number of the caller (optional)
+        description:
+          type: string
+          description: Description of what the caller said or asked
+      required:
+        - description
+    VerifyTransactionInput:
+      type: object
+      properties:
+        transactionCode:
+          type: string
+          description: M-PESA transaction code (e.g. QJK1234XYZ)
+        amount:
+          type: string
+          description: Transaction amount
+        senderName:
+          type: string
+          description: Name of the sender
+        senderNumber:
+          type: string
+          description: Phone number of the sender
+        notes:
+          type: string
+          description: Any additional context or notes
+      required:
+        - transactionCode
+        - amount
+    DetectionResult:
+      type: object
+      properties:
+        riskLevel:
+          type: string
+          enum: [safe, low, medium, high, critical]
+          description: Overall risk assessment
+        isScam:
+          type: boolean
+          description: Whether this is likely a scam
+        confidence:
+          type: number
+          description: Confidence score 0-100
+        summary:
+          type: string
+          description: Brief summary of the analysis
+        reasons:
+          type: array
+          items:
+            type: string
+          description: List of specific red flags or reasons for the assessment
+        recommendations:
+          type: array
+          items:
+            type: string
+          description: Recommended actions for the user
+      required:
+        - riskLevel
+        - isScam
+        - confidence
+        - summary
+        - reasons
+        - recommendations

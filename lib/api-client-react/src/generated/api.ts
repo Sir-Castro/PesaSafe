@@ -5,18 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  DetectCallInput,
+  DetectMessageInput,
+  DetectScreenshotInput,
+  DetectionResult,
+  HealthStatus,
+  VerifyTransactionInput,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +109,347 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Analyze an SMS or message for M-PESA scam patterns
+ */
+export const getDetectScamMessageUrl = () => {
+  return `/api/detect/message`;
+};
+
+export const detectScamMessage = async (
+  detectMessageInput: DetectMessageInput,
+  options?: RequestInit,
+): Promise<DetectionResult> => {
+  return customFetch<DetectionResult>(getDetectScamMessageUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(detectMessageInput),
+  });
+};
+
+export const getDetectScamMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectScamMessage>>,
+    TError,
+    { data: BodyType<DetectMessageInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof detectScamMessage>>,
+  TError,
+  { data: BodyType<DetectMessageInput> },
+  TContext
+> => {
+  const mutationKey = ["detectScamMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof detectScamMessage>>,
+    { data: BodyType<DetectMessageInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return detectScamMessage(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DetectScamMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof detectScamMessage>>
+>;
+export type DetectScamMessageMutationBody = BodyType<DetectMessageInput>;
+export type DetectScamMessageMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze an SMS or message for M-PESA scam patterns
+ */
+export const useDetectScamMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectScamMessage>>,
+    TError,
+    { data: BodyType<DetectMessageInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof detectScamMessage>>,
+  TError,
+  { data: BodyType<DetectMessageInput> },
+  TContext
+> => {
+  return useMutation(getDetectScamMessageMutationOptions(options));
+};
+
+/**
+ * @summary Analyze a payment screenshot for signs of tampering or fakery
+ */
+export const getDetectFakeScreenshotUrl = () => {
+  return `/api/detect/screenshot`;
+};
+
+export const detectFakeScreenshot = async (
+  detectScreenshotInput: DetectScreenshotInput,
+  options?: RequestInit,
+): Promise<DetectionResult> => {
+  return customFetch<DetectionResult>(getDetectFakeScreenshotUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(detectScreenshotInput),
+  });
+};
+
+export const getDetectFakeScreenshotMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectFakeScreenshot>>,
+    TError,
+    { data: BodyType<DetectScreenshotInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof detectFakeScreenshot>>,
+  TError,
+  { data: BodyType<DetectScreenshotInput> },
+  TContext
+> => {
+  const mutationKey = ["detectFakeScreenshot"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof detectFakeScreenshot>>,
+    { data: BodyType<DetectScreenshotInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return detectFakeScreenshot(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DetectFakeScreenshotMutationResult = NonNullable<
+  Awaited<ReturnType<typeof detectFakeScreenshot>>
+>;
+export type DetectFakeScreenshotMutationBody = BodyType<DetectScreenshotInput>;
+export type DetectFakeScreenshotMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze a payment screenshot for signs of tampering or fakery
+ */
+export const useDetectFakeScreenshot = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectFakeScreenshot>>,
+    TError,
+    { data: BodyType<DetectScreenshotInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof detectFakeScreenshot>>,
+  TError,
+  { data: BodyType<DetectScreenshotInput> },
+  TContext
+> => {
+  return useMutation(getDetectFakeScreenshotMutationOptions(options));
+};
+
+/**
+ * @summary Analyze a reported suspicious call description for scam indicators
+ */
+export const getDetectScamCallUrl = () => {
+  return `/api/detect/call`;
+};
+
+export const detectScamCall = async (
+  detectCallInput: DetectCallInput,
+  options?: RequestInit,
+): Promise<DetectionResult> => {
+  return customFetch<DetectionResult>(getDetectScamCallUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(detectCallInput),
+  });
+};
+
+export const getDetectScamCallMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectScamCall>>,
+    TError,
+    { data: BodyType<DetectCallInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof detectScamCall>>,
+  TError,
+  { data: BodyType<DetectCallInput> },
+  TContext
+> => {
+  const mutationKey = ["detectScamCall"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof detectScamCall>>,
+    { data: BodyType<DetectCallInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return detectScamCall(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DetectScamCallMutationResult = NonNullable<
+  Awaited<ReturnType<typeof detectScamCall>>
+>;
+export type DetectScamCallMutationBody = BodyType<DetectCallInput>;
+export type DetectScamCallMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze a reported suspicious call description for scam indicators
+ */
+export const useDetectScamCall = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectScamCall>>,
+    TError,
+    { data: BodyType<DetectCallInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof detectScamCall>>,
+  TError,
+  { data: BodyType<DetectCallInput> },
+  TContext
+> => {
+  return useMutation(getDetectScamCallMutationOptions(options));
+};
+
+/**
+ * @summary Verify whether a Mobile Money transaction appears legitimate
+ */
+export const getVerifyTransactionUrl = () => {
+  return `/api/verify/transaction`;
+};
+
+export const verifyTransaction = async (
+  verifyTransactionInput: VerifyTransactionInput,
+  options?: RequestInit,
+): Promise<DetectionResult> => {
+  return customFetch<DetectionResult>(getVerifyTransactionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(verifyTransactionInput),
+  });
+};
+
+export const getVerifyTransactionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyTransaction>>,
+    TError,
+    { data: BodyType<VerifyTransactionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyTransaction>>,
+  TError,
+  { data: BodyType<VerifyTransactionInput> },
+  TContext
+> => {
+  const mutationKey = ["verifyTransaction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyTransaction>>,
+    { data: BodyType<VerifyTransactionInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return verifyTransaction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VerifyTransactionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyTransaction>>
+>;
+export type VerifyTransactionMutationBody = BodyType<VerifyTransactionInput>;
+export type VerifyTransactionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Verify whether a Mobile Money transaction appears legitimate
+ */
+export const useVerifyTransaction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyTransaction>>,
+    TError,
+    { data: BodyType<VerifyTransactionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof verifyTransaction>>,
+  TError,
+  { data: BodyType<VerifyTransactionInput> },
+  TContext
+> => {
+  return useMutation(getVerifyTransactionMutationOptions(options));
+};

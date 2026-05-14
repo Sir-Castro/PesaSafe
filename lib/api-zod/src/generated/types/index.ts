@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./detectCallInput";
+export * from "./detectionResult";
+export * from "./detectionResultRiskLevel";
+export * from "./detectMessageInput";
+export * from "./detectScreenshotInput";
 export * from "./healthStatus";
+export * from "./verifyTransactionInput";
