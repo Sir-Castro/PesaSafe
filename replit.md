@@ -1,4 +1,4 @@
-# ScamShield — AI Scam/Fraud Detector for Mobile Money
+# PesaSafe — AI Scam/Fraud Detector for Mobile Money
 
 An AI-powered mobile app that detects M-PESA scams, fake payment screenshots, suspicious calls, and verifies transactions. Uses GPT-5.4 with vision to analyze potential fraud.
 

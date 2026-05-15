@@ -75,7 +75,7 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={[styles.appTitle, { color: colors.foreground }]}>ScamShield</Text>
+          <Text style={[styles.appTitle, { color: colors.foreground }]}>PesaSafe</Text>
           <Text style={[styles.appSubtitle, { color: colors.mutedForeground }]}>
             AI-powered Mobile Money Protection
           </Text>
